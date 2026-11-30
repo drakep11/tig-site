@@ -47,7 +47,7 @@
 
   .whole { animation: bob 3s ease-in-out infinite; transform-box: view-box; transform-origin: 285px 270px; }
   .half { transform-box: view-box; transform-origin: 340px 420px; transition: transform 1s cubic-bezier(.2,.8,.2,1); }
-  .crack { stroke-dasharray: 335; stroke-dashoffset: 335; opacity: 0; }
+  .crack { stroke-dasharray: 377; stroke-dashoffset: 377; opacity: 0; }
   .crumb { opacity: 0; transform-box: fill-box; transform-origin: center; }
 
   .slip {
@@ -145,7 +145,7 @@
           <g class="whole" filter="url(#drop)">
             <g class="half r"><g clip-path="url(#clipR)"><use href="#photo"/></g></g>
             <g class="half l"><g clip-path="url(#clipL)"><use href="#photo"/></g></g>
-            <polyline class="crack" mask="url(#cookieMask)" points="232,30 246,62 256,96 270,124 280,160 298,190 306,224 326,252 346,282 366,306 372,320" fill="none" stroke="#000000" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <polyline class="crack" points="231,18 232,30 246,62 256,96 270,124 280,160 298,190 306,224 326,252 346,282 366,306 380,336 386,346" fill="none" stroke="#18271b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
           </g>
           <g fill="#c98d4e">
             <circle class="crumb" cx="270" cy="124" r="4" style="--x:-60px;--y:80px"/>
