@@ -154,6 +154,16 @@ main[id]{scroll-margin-top:120px}
 .lane:hover .lt{translate:.95px 6px}
 }
 @media(hover:hover){.lane:hover .lab{background:#2b4a32!important}}
+@media(min-width:761px){
+header{box-sizing:border-box;height:112px;padding:0 4vw!important;flex-wrap:nowrap!important}
+header img{width:200px!important}
+header nav{gap:clamp(24px,3vw,44px)!important;font-size:17px!important}
+header nav a{line-height:1;padding:12px 0 9px!important}
+body:has(#home:not([hidden])) header{position:absolute;left:0;right:0;top:0;z-index:5}
+.hero{min-height:calc(clamp(520px,50vw,760px) + 74px)!important}
+.hero>div:first-of-type{background:linear-gradient(180deg,rgba(0,0,0,.78) 0,rgba(0,0,0,.55) 90px,rgba(0,0,0,.3) 200px,rgba(0,0,0,.32) 30%,rgba(0,0,0,.7) 58%,rgba(0,0,0,.85) 100%)!important}
+.hp{top:auto;bottom:26px}
+}
 </style>
 <script>try{if(!sessionStorage.tigEye&&/^(#home)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.tigEye=1}catch(e){}</script>
 </head>
