@@ -164,6 +164,12 @@ body:has(#home:not([hidden])) header{position:absolute;left:0;right:0;top:0;z-in
 .hero>div:first-of-type{background:linear-gradient(180deg,rgba(0,0,0,.78) 0,rgba(0,0,0,.55) 90px,rgba(0,0,0,.3) 200px,rgba(0,0,0,.32) 30%,rgba(0,0,0,.7) 58%,rgba(0,0,0,.85) 100%)!important}
 .hp{top:auto;bottom:26px}
 }
+/* brand rows: always balanced for any count. Columns are picked so rows fill or nearly fill, and a short last row is centered */
+.lg{--c:5;--g:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px var(--g)}.lg li{flex:0 0 calc((100% - (var(--c) - 1)*var(--g))/var(--c) - .1px);min-width:0}
+.lg:has(>li:nth-child(3):last-child),.lg:has(>li:nth-child(6):last-child),.lg:has(>li:nth-child(9):last-child){--c:3}.lg:has(>li:nth-child(4):last-child),.lg:has(>li:nth-child(7):last-child),.lg:has(>li:nth-child(8):last-child),.lg:has(>li:nth-child(11):last-child),.lg:has(>li:nth-child(12):last-child),.lg:has(>li:nth-child(16):last-child){--c:4}.lg:has(>li:nth-child(18):last-child),.lg:has(>li:nth-child(21):last-child),.lg:has(>li:nth-child(24):last-child){--c:6}
+.lg li.tx{font-size:min(42px,calc(3.9vw - 7px))}
+@media(max-width:1100px){.lg:has(>li:nth-child(18):last-child),.lg:has(>li:nth-child(21):last-child),.lg:has(>li:nth-child(24):last-child){--c:3}}
+@media(max-width:760px){.lg,.lg:has(>li:last-child:nth-child(n)){--c:3;--g:18px;row-gap:8px}.lg li.tx{font-size:min(28px,5.6vw)}}
 </style>
 <script>try{if(!sessionStorage.tigEye&&/^(#home)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.tigEye=1}catch(e){}</script>
 </head>
