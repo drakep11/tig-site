@@ -52,7 +52,7 @@ section>*,footer>*{position:relative;z-index:2}
 .hp .p2,.hp.off .p1{display:none}.hp.off .p2{display:block}
 .pad{width:min(31vw,470px);aspect-ratio:1;justify-self:center}.pad .e{width:100%;height:100%}
 #home .hb{align-items:flex-end}/* all three services share one screen; the one under the mouse opens wider */
-.svs{position:relative;z-index:2}.svs h2{position:absolute;z-index:3;left:var(--g);top:40px;pointer-events:none}
+.svs{position:relative;z-index:2}.svs h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .sv{position:relative;z-index:2;display:flex;height:100svh;min-height:540px;max-height:1000px}
 .sr{position:relative;flex:1 1 0;min-width:0;overflow:hidden;transition:flex-grow .7s cubic-bezier(.2,.7,.2,1)}
@@ -139,7 +139,7 @@ form label>input:not(.fi):focus,form textarea:focus{outline:0;border-color:#fff;
 header{flex-direction:column;gap:10px;padding:22px var(--g)}nav{gap:20px;font-size:15px}
 .hero{padding-bottom:36px}#home .hero{padding-bottom:max(84px,12svh)}#home .hero>picture img{object-position:83% 20%}.hb{display:block}.hb p{margin-top:18px}.hp{top:auto;bottom:22px;right:8px}
 .hero h1{font-size:clamp(38px,11vw,48px)}
-.svs h2{top:20px}.sv{display:block;height:auto;min-height:0;max-height:none}.sr{height:280px}.sx{padding:0 var(--g) 22px;gap:8px;background:linear-gradient(#0000 22%,#000000b8 66%,#000000e6)}.sr:first-child{height:370px}.sr:first-child .sx{background:linear-gradient(#000000b3,#0000 32%,#0000 45%,#000000b8 72%,#000000e6)}.sr h3{font-size:32px}.sr p{width:auto;min-height:0;font-size:17px}
+.sv{display:block;height:auto;min-height:0;max-height:none}.sr{height:280px}.sx{padding:0 var(--g) 22px;gap:8px;background:linear-gradient(#0000 22%,#000000b8 66%,#000000e6)}.sr:first-child{height:370px}.sr h3{font-size:32px}.sr p{width:auto;min-height:0;font-size:17px}
 .band{padding:64px 0;--k:.56}.band h2{padding-bottom:40px}.band .pad{display:none}
 .work{padding:64px var(--g) 56px}.wg{grid-template-columns:1fr 1fr;gap:10px}.wh{grid-column:span 2;justify-content:flex-start;text-align:left;padding-bottom:22px}.wh h2{font-size:40px}.wh h2 span{display:inline}.tp{aspect-ratio:4/5}#home .hb{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:22px}.tn{font-size:17px;margin-top:12px}.t{padding-bottom:14px}.tm{font-size:15px}
 
@@ -168,7 +168,7 @@ footer{padding-top:56px}.fx{display:block}.bs{margin-top:32px}.bs a{min-height:7
 <main id="home" data-title="The Intentional Group">
 <section class="hero">
 <picture><source media="(max-width:760px)" srcset="img/dj-still-phone.jpg"><img src="img/dj-still.jpg" alt="A smiling DJ with a hand in the air at Waka's Flock Run"></picture>
-<video class="hv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-wide="video/opening-run.mp4?v=9" data-tall="video/opening-run-phone.mp4?v=9"></video>
+<video class="hv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-wide="video/opening-run.mp4?v=10" data-tall="video/opening-run-phone.mp4?v=10"></video>
 <div class="hb"><h1 id="line">Made to be felt.</h1></div>
 <button class="hp" type="button" aria-label="Pause the background video" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="p1" fill="currentColor" d="M4 3h4v14H4zM12 3h4v14h-4z"/><path class="p2" fill="currentColor" d="M5 2.5 17 10 5 17.5z"/></svg></button>
 </section>
