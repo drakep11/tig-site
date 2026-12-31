@@ -10,7 +10,7 @@ h1,h2,h3{margin:0;font-weight:400;letter-spacing:-.035em;line-height:1.04;text-w
 h2{font-size:clamp(36px,4.2vw,62px)}
 .e{fill:currentColor;display:block}
 .wm{font:400 19px/1 Michroma,'Instrument Sans',sans-serif;letter-spacing:.02em;white-space:nowrap;display:block}
-.wm .e{display:inline-block;height:1.1cap;width:1.1cap;vertical-align:-.05cap;margin:0 .09em 0 .07em}
+.wm .e{display:inline-block;height:1.06cap;width:1.46cap;vertical-align:-.03cap;margin:0 .09em 0 .05em}
 header{position:absolute;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:34px var(--g)}
 nav{display:flex;gap:clamp(20px,3vw,44px);font-size:16px}nav a{padding:10px 0}
 @media(hover:hover){nav a:hover{text-decoration:underline;text-underline-offset:7px}}
