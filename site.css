@@ -16,7 +16,7 @@ nav{display:flex;gap:clamp(20px,3vw,44px);font-size:16px}nav a{padding:10px 0}
 @media(hover:hover){nav a:hover{text-decoration:underline;text-underline-offset:7px}}
 /* sections paint their ground under the travelling eye, and their content above it */
 section>*,footer>*{position:relative;z-index:2}
-.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--g) 64px}#home .hero{padding-bottom:max(84px,12.5svh)}
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--g) 64px}#home .hero{padding-bottom:48px}
 .hero>.bg,.hero>video,.hero>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 #home .hero>picture img,#home .hero>video{object-position:50% 20%}
 #home .hero>picture img{filter:grayscale(1)}
@@ -119,7 +119,7 @@ form label>input:not(.fi):focus,form textarea:focus{outline:0;border-color:#fff;
 @media(max-width:760px){
 :root{--g:20px}
 header{flex-direction:column;gap:10px;padding:22px var(--g)}nav{gap:20px;font-size:15px}
-.hero{padding-bottom:36px}#home .hero{padding-bottom:max(84px,12svh)}#home .hero>picture img{object-position:83% 20%}.hb{display:block}.hb p{margin-top:18px}.hp{top:auto;bottom:22px;right:8px}
+.hero{padding-bottom:36px}#home .hero{padding-bottom:44px}#home .hero>picture img{object-position:83% 20%}.hb{display:block}.hb p{margin-top:18px}.hp{top:auto;bottom:22px;right:8px}
 .hero h1{font-size:clamp(38px,11vw,48px)}
 .sv{display:block;height:auto;min-height:0;max-height:none}.sr{height:280px}.sx{padding:0 var(--g) 22px;gap:8px;background:linear-gradient(#0000 22%,#000000b8 66%,#000000e6)}.sr:first-child{height:370px}.sr h3{font-size:32px}.sr p{width:auto;min-height:0;font-size:17px}
 .band{padding:64px 0;--k:.56}.band h2{padding-bottom:40px}.band .pad{display:none}
