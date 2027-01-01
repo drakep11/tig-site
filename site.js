@@ -170,8 +170,8 @@ if(!calm){
   new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;play();}).observe(v);
 }
 }
-/* green highlight: a hovered project pops forward a little, and its square green background is a smooth liquid that dents and ripples under the mouse.
-   the mouse can be anywhere on the card: the dent stays level with it, inside the caption. without webgl, with reduced motion, or on touch screens, the flat green in site.css stays. */
+/* green highlight: a hovered project pops forward a little, and its square green background is slow green lava: soft blobs drift and melt together, and one follows the mouse.
+   the mouse can be anywhere on the card: the blob stays level with it, inside the caption. without webgl, with reduced motion, or on touch screens, the flat green in site.css stays. */
 const lw=$('#home .wg, .dg');
 if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
   const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
@@ -179,41 +179,39 @@ if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
   const W=c.width=360, H=c.height=450, pr=gl.createProgram(), sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);gl.attachShader(pr,o);};
   sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
   sh(gl.FRAGMENT_SHADER,`precision highp float;
-uniform float t,k,v;uniform vec2 r,m;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+uniform float t,k,c;uniform vec2 r,m,v;
+float b(vec2 p,vec2 o,float s){p-=o;return s*s/(dot(p,p)+s*s*.25);}
 void main(){
-  vec2 p=gl_FragCoord.xy/vec2(360.,450.)*r, d=p-m;float l=length(d)+.001;vec2 u=d/l;
-  float g=exp(-l*l/6400.)*k, e=smoothstep(0.,45.,l)*exp(-l/120.)*v, w=sin(l*.07-t*5.)*e;
-  vec2 q=(p-u*(g*60.+w*24.)*smoothstep(0.,30.,l))/170.;
-  float a=n(q+vec2(t*.10,-t*.07))*.7+n(q*.6+vec2(4.-t*.06,t*.09))*.3;
-  vec3 col=mix(vec3(.085,.143,.098),vec3(.125,.285,.175),smoothstep(.22,.8,a));
-  float slope=-l/40.*g*1.5+cos(l*.07-t*5.)*e*1.5;
-  float li=dot(u,normalize(vec2(-.55,.83)))*slope;
-  col+=vec3(.07,.17,.10)*max(li,0.)+vec3(.01,.03,.018)*g;
-  col*=1.-.5*min(max(-li,0.),1.);
-  gl_FragColor=vec4(min(col,vec3(.2,.46,.29)),1.);
+  vec2 p=gl_FragCoord.xy/vec2(360.,450.)*r;float w=r.x,T=t*.35,z=min(w,520.)*.1;
+  p+=vec2(sin(p.y*.021+T*1.3),sin(p.x*.017-T))*9.;
+  float f=b(p,vec2(w*(.16+.12*sin(T)),c*(.25+.3*sin(T*1.3+1.))),z)
+    +b(p,vec2(w*(.52+.16*sin(T*.8+2.)),c*(.1+.35*sin(T*1.1+4.))),z*1.15)
+    +b(p,vec2(w*(.86+.1*sin(T*.9+5.)),c*(.5+.4*sin(T*1.2+3.))),z)
+    +b(p,vec2(w*(.34+.2*sin(T*.7+3.)),c*(.95+.2*sin(T))),z*.8)
+    +k*(b(p,m,z*1.1)+b(p,v,z*.8));
+  vec3 col=mix(vec3(.085,.143,.098),vec3(.1,.185,.122),smoothstep(.2,1.,f));
+  col=mix(col,mix(vec3(.118,.262,.16),vec3(.165,.385,.235),smoothstep(1.1,3.4,f)),smoothstep(1.02,1.22,f));
+  gl_FragColor=vec4(col,1.);
 }`);
   gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
   gl.viewport(0,0,W,H);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  const U={};'tkvrm'.split('').forEach(x=>U[x]=gl.getUniformLocation(pr,x));
+  const U={};'tkcrmv'.split('').forEach(x=>U[x]=gl.getUniformLocation(pr,x));
   const on=new Set();let run=0,last=0;
   const draw=now=>{
-    const s=Math.min(.05,(now-last)/1000), e=1-Math.exp(-s*9);last=now;
+    const s=Math.min(.05,(now-last)/1000), e=1-Math.exp(-s*8), e2=1-Math.exp(-s*3);last=now;
     for(const o of on){
-      if(o.end&&now>o.end){on.delete(o);o.k=o.v=0;continue;}
-      const dx=(o.tx-o.x)*e, dy=(o.ty-o.y)*e;o.x+=dx;o.y+=dy;
+      if(o.end&&now>o.end){on.delete(o);o.k=0;continue;}
+      o.x+=(o.tx-o.x)*e;o.y+=(o.ty-o.y)*e;o.x2+=(o.x-o.x2)*e2;o.y2+=(o.y-o.y2)*e2;
       o.k+=((o.end?0:1)-o.k)*(1-Math.exp(-s*6));
-      o.v=Math.min(1,o.v*Math.exp(-s*1.5)+Math.hypot(dx,dy)*.012);
-      gl.uniform1f(U.t,now/1000%2000);gl.uniform1f(U.k,o.k);gl.uniform1f(U.v,o.v);gl.uniform2f(U.r,o.w,o.h);gl.uniform2f(U.m,o.x,o.y);
+      gl.uniform1f(U.t,now/1000%2000);gl.uniform1f(U.k,o.k);gl.uniform1f(U.c,o.cap);gl.uniform2f(U.v,o.x2,o.y2);gl.uniform2f(U.r,o.w,o.h);gl.uniform2f(U.m,o.x,o.y);
       gl.drawArrays(gl.TRIANGLES,0,3);o.g.drawImage(c,0,0);
     }
     run=on.size?requestAnimationFrame(draw):0;
   };
   lw.querySelectorAll('.t,.dc').forEach(a=>{
-    const q=document.createElement('canvas'), o={g:q.getContext('2d'),k:0,v:0,x:0,y:0}, pic=a.querySelector('.tp,.dv');
+    const q=document.createElement('canvas'), o={g:q.getContext('2d'),k:0,x:0,y:0}, pic=a.querySelector('.tp,.dv');
     q.width=W;q.height=H;q.className='lava';q.setAttribute('aria-hidden','true');a.prepend(q);
     const aim=ev=>{
       const b=q.getBoundingClientRect();
@@ -221,7 +219,7 @@ void main(){
     };
     a.addEventListener('pointerenter',ev=>{
       o.w=q.offsetWidth;o.h=q.offsetHeight;o.cap=a.offsetHeight-pic.offsetTop-pic.offsetHeight+10;aim(ev);
-      if(!on.has(o)){o.x=o.tx;o.y=o.ty;o.v=.7;}
+      if(!on.has(o)){o.x=o.x2=o.tx;o.y=o.y2=o.ty;}
       o.end=0;on.add(o);if(!run){last=performance.now();run=requestAnimationFrame(draw);}
     });
     a.addEventListener('pointermove',aim);
