@@ -170,40 +170,66 @@ if(!calm){
   new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;play();}).observe(v);
 }
 }
-/* green highlight: a hovered project pops forward a little, and solid green waves roll slowly behind its caption.
-   with reduced motion, or on touch screens, the flat green in site.css stays. */
+/* green highlight: a hovered project pops forward a little, and its square green background is a smooth liquid that dents and ripples under the mouse.
+   the mouse can be anywhere on the card: the dent stays level with it, inside the caption. without webgl, with reduced motion, or on touch screens, the flat green in site.css stays. */
 const lw=$('#home .wg, .dg');
-if(lw&&!calm&&matchMedia('(hover:hover)').matches){
-  const on=new Map(), d=Math.min(devicePixelRatio||1,2);let run=0,last=0;
-  /* color, height as a share of the caption, wave length, speed, start */
-  const LAYERS=[['#1c3323',.98,1.25,.55,0],['#21422c',.64,.95,-.7,2.1],['#275238',.32,1.1,.85,4.2]];
-  const paint=(o,t)=>{
-    const {g,w,h,cap}=o, a=Math.min(13,cap*.13), k=1-(1-o.k)**3;
-    g.setTransform(d,0,0,d,0,0);g.fillStyle='#18271b';g.fillRect(0,0,w,h);
-    for(const [col,top,len,sp,at] of LAYERS){
-      const f=6.283/(Math.min(w,520)*len), y=h-cap*top*k+a*(1-k);
-      g.fillStyle=col;g.beginPath();g.moveTo(0,h);
-      for(let x=0;x<=w+6;x+=6) g.lineTo(x,y+a*k*(Math.sin(x*f+t*sp+at)+.35*Math.sin(x*f*2.1-t*sp*.7+at)));
-      g.lineTo(w,h);g.fill();
-    }
-  };
+if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
+  const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+  if(!gl) return;
+  const W=c.width=360, H=c.height=450, pr=gl.createProgram(), sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);gl.attachShader(pr,o);};
+  sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+  sh(gl.FRAGMENT_SHADER,`precision highp float;
+uniform float t,k,v;uniform vec2 r,m;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){
+  vec2 p=gl_FragCoord.xy/vec2(360.,450.)*r, d=p-m;float l=length(d)+.001;vec2 u=d/l;
+  float g=exp(-l*l/6400.)*k, e=smoothstep(0.,45.,l)*exp(-l/120.)*v, w=sin(l*.07-t*5.)*e;
+  vec2 q=(p-u*(g*60.+w*24.)*smoothstep(0.,30.,l))/170.;
+  float a=n(q+vec2(t*.10,-t*.07))*.7+n(q*.6+vec2(4.-t*.06,t*.09))*.3;
+  vec3 col=mix(vec3(.085,.143,.098),vec3(.125,.285,.175),smoothstep(.22,.8,a));
+  float slope=-l/40.*g*1.5+cos(l*.07-t*5.)*e*1.5;
+  float li=dot(u,normalize(vec2(-.55,.83)))*slope;
+  col+=vec3(.07,.17,.10)*max(li,0.)+vec3(.01,.03,.018)*g;
+  col*=1.-.5*min(max(-li,0.),1.);
+  gl_FragColor=vec4(min(col,vec3(.2,.46,.29)),1.);
+}`);
+  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
+  gl.viewport(0,0,W,H);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const U={};'tkvrm'.split('').forEach(x=>U[x]=gl.getUniformLocation(pr,x));
+  const on=new Set();let run=0,last=0;
   const draw=now=>{
-    const s=Math.min(.05,(now-last)/1000);last=now;
-    for(const [o,end] of on){if(end&&now>end){on.delete(o);o.k=0;continue;}o.k=Math.min(1,o.k+s/.9);paint(o,now/1000);}
+    const s=Math.min(.05,(now-last)/1000), e=1-Math.exp(-s*9);last=now;
+    for(const o of on){
+      if(o.end&&now>o.end){on.delete(o);o.k=o.v=0;continue;}
+      const dx=(o.tx-o.x)*e, dy=(o.ty-o.y)*e;o.x+=dx;o.y+=dy;
+      o.k+=((o.end?0:1)-o.k)*(1-Math.exp(-s*6));
+      o.v=Math.min(1,o.v*Math.exp(-s*1.5)+Math.hypot(dx,dy)*.012);
+      gl.uniform1f(U.t,now/1000%2000);gl.uniform1f(U.k,o.k);gl.uniform1f(U.v,o.v);gl.uniform2f(U.r,o.w,o.h);gl.uniform2f(U.m,o.x,o.y);
+      gl.drawArrays(gl.TRIANGLES,0,3);o.g.drawImage(c,0,0);
+    }
     run=on.size?requestAnimationFrame(draw):0;
   };
   lw.querySelectorAll('.t,.dc').forEach(a=>{
-    const c=document.createElement('canvas'), o={g:c.getContext('2d'),k:0}, pic=a.querySelector('.tp,.dv');
-    c.className='lava';c.setAttribute('aria-hidden','true');a.prepend(c);
-    a.addEventListener('pointerenter',()=>{
-      o.w=a.offsetWidth+20;o.h=a.offsetHeight+20;o.cap=a.offsetHeight-pic.offsetTop-pic.offsetHeight+10;
-      const W=Math.round(o.w*d),H=Math.round(o.h*d);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
-      on.set(o,0);if(!run){last=performance.now();run=requestAnimationFrame(draw);}
+    const q=document.createElement('canvas'), o={g:q.getContext('2d'),k:0,v:0,x:0,y:0}, pic=a.querySelector('.tp,.dv');
+    q.width=W;q.height=H;q.className='lava';q.setAttribute('aria-hidden','true');a.prepend(q);
+    const aim=ev=>{
+      const b=q.getBoundingClientRect();
+      o.tx=(ev.clientX-b.left)/b.width*o.w;o.ty=Math.min(o.cap*.72,(b.bottom-ev.clientY)/b.height*o.h);
+    };
+    a.addEventListener('pointerenter',ev=>{
+      o.w=q.offsetWidth;o.h=q.offsetHeight;o.cap=a.offsetHeight-pic.offsetTop-pic.offsetHeight+10;aim(ev);
+      if(!on.has(o)){o.x=o.tx;o.y=o.ty;o.v=.7;}
+      o.end=0;on.add(o);if(!run){last=performance.now();run=requestAnimationFrame(draw);}
     });
-    a.addEventListener('pointerleave',()=>on.set(o,performance.now()+350));
+    a.addEventListener('pointermove',aim);
+    a.addEventListener('pointerleave',()=>{o.end=performance.now()+450;});
   });
   lw.classList.add('hot');
-}
+  c.addEventListener('webglcontextlost',()=>lw.classList.remove('hot'));
+})();
 /* project covers stay photos: the silent clip plays only under the mouse, or while a finger is held on the photo */
 if(!calm) document.querySelectorAll('.t').forEach(a=>{
   const c=a.querySelector('video');
