@@ -151,7 +151,7 @@ function drift(){
   const top=wg.getBoundingClientRect().top, H=innerHeight;
   if(top>H*1.3||top+wg.offsetHeight<-H*.3) return;
   for(const [t,f] of tiles){
-    const h=f.offsetHeight, y=top+f.offsetTop, p=Math.max(-1,Math.min(1,(y+h/2-H/2)/((H+h)/2))), k=Math.max(0,Math.min(1,(y-H*.38)/(H*.62)));
+    const h=f.offsetHeight, y=top+t.offsetTop, p=Math.max(-1,Math.min(1,(y+h/2-H/2)/((H+h)/2))), k=Math.max(0,Math.min(1,(y-H*.38)/(H*.62)));
     t.style.setProperty('--p',p.toFixed(4));t.style.setProperty('--k',(k*k).toFixed(4));
   }
 }
@@ -170,57 +170,44 @@ if(!calm){
   new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;play();}).observe(v);
 }
 }
-/* green lava: the highlight around a hovered project stays square while the green flows inside it. one small canvas sits behind all the covers.
-   without webgl, or with reduced motion, the flat green in site.css stays. */
+/* green highlight: a hovered project pops forward a little, and its square green background slowly flows.
+   the green is drawn once, small, and copied behind the hovered cover. without webgl, or with reduced motion, the flat green in site.css stays. */
 const lw=$('#home .wg');
 if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
-  const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:true,antialias:false,powerPreference:'low-power'});
+  const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
   if(!gl) return;
-  const P=24, sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o);}, pr=gl.createProgram();
+  const W=c.width=220, H=c.height=270, pr=gl.createProgram(), sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);gl.attachShader(pr,o);};
   sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
   sh(gl.FRAGMENT_SHADER,`precision highp float;
-uniform vec4 b;uniform float t,k,d;
+uniform float t;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float f(vec2 p){return n(p)*.65+n(p*2.1+7.)*.35;}
 void main(){
-  vec2 p=gl_FragCoord.xy/d-b.xy, q=abs(p-b.zw*.5)-b.zw*.5;
-  float e=max(q.x,q.y);
-  float m=k*step(e,10.);
-  vec2 s=p*vec2(.0085,.0125)+vec2(0.,-t*.3);
-  vec2 r=vec2(f(s+t*.11),f(s+vec2(5.2,1.3)-t*.13));
-  float v=f(s+r*1.5);
-  vec3 col=mix(vec3(.07,.125,.085),vec3(.094,.165,.11),smoothstep(.2,.45,v));
-  col=mix(col,vec3(.13,.33,.19),smoothstep(.44,.62,v));
-  col=mix(col,vec3(.17,.43,.25),smoothstep(.58,.78,v));
-  gl_FragColor=vec4(col*m,m);
+  vec2 s=gl_FragCoord.xy*vec2(.017,.025)+vec2(0.,-t*.15);
+  float v=f(s+vec2(f(s+t*.06),f(s+vec2(5.2,1.3)-t*.07))*1.5);
+  vec3 col=mix(vec3(.08,.135,.092),vec3(.094,.158,.108),smoothstep(.2,.45,v));
+  col=mix(col,vec3(.115,.25,.155),smoothstep(.42,.66,v));
+  col=mix(col,vec3(.135,.31,.19),smoothstep(.6,.84,v));
+  gl_FragColor=vec4(col,1.);
 }`);
-  gl.linkProgram(pr);
+  gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return;
-  gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);gl.useProgram(pr);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.enable(gl.SCISSOR_TEST);
-  const u=Object.fromEntries(['b','t','k','d'].map(x=>[x,gl.getUniformLocation(pr,x)])), d=Math.min(devicePixelRatio||1,1.5);
-  c.className='lava';c.setAttribute('aria-hidden','true');lw.append(c);lw.classList.add('hot');
-  c.addEventListener('webglcontextlost',()=>{lw.classList.remove('hot');c.remove();});
-  const ts=[...lw.querySelectorAll('.t')].map(a=>({a,k:0,on:false}));
-  let run=0,last=0,H=0;
-  const size=()=>{H=lw.offsetHeight+P*2;const W=lw.offsetWidth+P*2,x=Math.round(W*d),y=Math.round(H*d);if(c.width!==x||c.height!==y){c.width=x;c.height=y;}};
+  gl.viewport(0,0,W,H);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const ut=gl.getUniformLocation(pr,'t'), on=new Map();let run=0;
   const draw=now=>{
-    const s=Math.min(.05,(now-last)/1000);last=now;let live=false;
-    gl.scissor(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.viewport(0,0,c.width,c.height);
-    for(const o of ts){
-      o.k=Math.max(0,Math.min(1,o.k+(o.on?s/.3:-s/.3)));
-      if(!o.k) continue;
-      live=true;
-      const x=o.a.offsetLeft+P,w=o.a.offsetWidth,h=o.a.offsetHeight,y=H-P-o.a.offsetTop-h;
-      gl.scissor(Math.floor((x-P)*d),Math.floor((y-P)*d),Math.ceil((w+P*2)*d),Math.ceil((h+P*2)*d));
-      gl.uniform4f(u.b,x,y,w,h);gl.uniform1f(u.t,now/1000%1000);gl.uniform1f(u.k,o.k);gl.uniform1f(u.d,d);gl.drawArrays(gl.TRIANGLES,0,3);
-    }
-    run=live?requestAnimationFrame(draw):0;
+    gl.uniform1f(ut,now/1000%2000);gl.drawArrays(gl.TRIANGLES,0,3);
+    for(const [g,end] of on){if(end&&now>end) on.delete(g);else g.drawImage(c,0,0);}
+    run=on.size?requestAnimationFrame(draw):0;
   };
-  const go=(o,on)=>{o.on=on;if(!run){size();last=performance.now();run=requestAnimationFrame(draw);}};
-  ts.forEach(o=>{o.a.addEventListener('pointerenter',()=>go(o,true));o.a.addEventListener('pointerleave',()=>go(o,false));});
-  addEventListener('resize',()=>{if(run) size();});
+  lw.querySelectorAll('.t').forEach(a=>{
+    const k=document.createElement('canvas'), g=k.getContext('2d');k.width=W;k.height=H;k.className='lava';k.setAttribute('aria-hidden','true');a.prepend(k);
+    a.addEventListener('pointerenter',()=>{on.set(g,0);if(!run) run=requestAnimationFrame(draw);});
+    a.addEventListener('pointerleave',()=>on.set(g,performance.now()+450));
+  });
+  lw.classList.add('hot');
+  c.addEventListener('webglcontextlost',()=>lw.classList.remove('hot'));
 })();
 /* project covers stay photos: the silent clip plays only under the mouse, or while a finger is held on the photo */
 if(!calm) document.querySelectorAll('.t').forEach(a=>{
