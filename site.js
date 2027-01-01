@@ -185,7 +185,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float f(vec2 p){return n(p)*.65+n(p*2.1+7.)*.35;}
 void main(){
   vec2 p=gl_FragCoord.xy/d-b.xy, q=abs(p-b.zw*.5)-b.zw*.5;
-  float e=length(max(q,0.))+min(max(q.x,q.y),0.), w=n(p*.0125+vec2(t*.45,-t*.6))*13.+2.;
+  float e=length(max(q,0.))+min(max(q.x,q.y),0.), w=n(p*.0125+vec2(t*.45,-t*.6))*9.+2.;
   float top=k*(b.w+70.)-35.+sin(p.x*.022+t*3.)*9.+sin(p.x*.041-t*2.2)*6.;
   float m=smoothstep(.8,-.8,e-w)*smoothstep(1.,-1.,p.y-top);
   vec2 s=p*vec2(.0085,.0125)+vec2(0.,-t*.3);
