@@ -172,7 +172,7 @@ if(!calm){
 }
 /* green highlight: a hovered project pops forward a little, and its square green background slowly flows.
    the green is drawn once, small, and copied behind the hovered cover. without webgl, or with reduced motion, the flat green in site.css stays. */
-const lw=$('#home .wg');
+const lw=$('#home .wg, .dg');
 if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
   const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
   if(!gl) return;
@@ -201,7 +201,7 @@ void main(){
     for(const [g,end] of on){if(end&&now>end) on.delete(g);else g.drawImage(c,0,0);}
     run=on.size?requestAnimationFrame(draw):0;
   };
-  lw.querySelectorAll('.t').forEach(a=>{
+  lw.querySelectorAll('.t,.dc').forEach(a=>{
     const k=document.createElement('canvas'), g=k.getContext('2d');k.width=W;k.height=H;k.className='lava';k.setAttribute('aria-hidden','true');a.prepend(k);
     a.addEventListener('pointerenter',()=>{on.set(g,0);if(!run) run=requestAnimationFrame(draw);});
     a.addEventListener('pointerleave',()=>on.set(g,performance.now()+450));

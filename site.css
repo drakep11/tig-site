@@ -51,8 +51,8 @@ section>*,footer>*{position:relative;z-index:2}
 .t{--p:0;--k:0;display:block;padding-bottom:16px;-webkit-touch-callout:none;transition:background .3s,box-shadow .3s,color .3s}.t:active,.t:focus-visible{background:#18271b;color:#fff;box-shadow:0 0 0 8px #18271b}.t:active .tm,.t:focus-visible .tm{color:#fff}@media(hover:hover){.t:hover{background:#18271b;color:#fff;box-shadow:0 0 0 10px #18271b}.t:hover .tm{color:#fff}}
 .wg{position:relative;isolation:isolate}.t{position:relative}.lava{display:none}
 /* the hovered project pops forward, over its neighbors */
-@media(hover:hover){.hot .t{isolation:isolate;transition:color .3s,scale .45s cubic-bezier(.2,.9,.25,1.15),z-index 0s .3s}.hot .t:hover{scale:1.07;z-index:2;transition:color .3s,scale .45s cubic-bezier(.2,.9,.25,1.15),z-index 0s}.hot .t:hover:not(:focus-visible){background:none;box-shadow:none}
-.hot .lava{display:block;position:absolute;z-index:-1;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);max-width:none;pointer-events:none;opacity:0;box-shadow:0 26px 60px rgba(0,0,0,.38);transition:opacity .3s}.hot .t:hover .lava{opacity:1}}
+@media(hover:hover){.hot .t,.hot .dc{isolation:isolate;transition:color .3s,scale .45s cubic-bezier(.2,.9,.25,1.15),z-index 0s .3s}.hot .t:hover,.hot .dc:hover{scale:1.07;z-index:2;transition:color .3s,scale .45s cubic-bezier(.2,.9,.25,1.15),z-index 0s}
+.hot .lava{display:block;position:absolute;z-index:-1;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);max-width:none;pointer-events:none;opacity:0;box-shadow:0 26px 60px rgba(0,0,0,.38);transition:opacity .3s}.hot .t:hover .lava,.hot .dc:hover .lava{opacity:1}}
 .tp{position:relative;display:block;overflow:hidden;aspect-ratio:1;clip-path:inset(calc(var(--k)*12%) calc(var(--k)*8%))}
 .tp img,.tp video{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;translate:0 calc(var(--p)*-6%)}
 .tp img{transition:scale .9s cubic-bezier(.2,.7,.2,1)}
@@ -75,6 +75,7 @@ footer{position:relative;z-index:3;background:#18271b;color:#fff;padding:84px va
 .dc{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-bottom:14px;transition:background .3s,box-shadow .3s,color .3s}
 .dc:focus-within:has(:focus-visible){background:#18271b;color:#fff;box-shadow:0 0 0 10px #18271b}
 @media(hover:hover){.dc:hover{background:#18271b;color:#fff;box-shadow:0 0 0 10px #18271b}.dc:hover .dv img{scale:1.03}.dc:hover p,.dc:hover li span{color:#fff}}
+@media(hover:hover){.hot .dc.big:hover{scale:1.035}.hot .t:hover:not(:focus-visible),.hot .dc:hover:not(:has(:focus-visible)){background:none;box-shadow:none}}
 .dv{display:grid;place-items:center;width:100%;aspect-ratio:16/9;overflow:hidden;background:#18271b;color:#fff;font-size:clamp(24px,2.3vw,34px);letter-spacing:-.03em;text-align:center}.dv img{width:100%;height:100%;object-fit:cover;transition:scale .9s cubic-bezier(.2,.7,.2,1)}
 .dc h2{margin-top:14px;font-size:clamp(18px,1.45vw,22px);letter-spacing:-.025em;line-height:1.2}.dc p{margin:5px 0 14px;font-size:16px;line-height:1.35;color:#5b655d;transition:color .3s}
 .dc button{margin-top:auto;padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;cursor:pointer;outline:0}.dc button::after{content:"";position:absolute;inset:0}
