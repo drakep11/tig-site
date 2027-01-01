@@ -170,7 +170,7 @@ if(!calm){
   new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;play();}).observe(v);
 }
 }
-/* green lava: the highlight around a hovered project rises up, keeps flowing and has a soft wavy edge. one small canvas sits behind all the covers.
+/* green lava: the highlight around a hovered project stays square while the green flows inside it. one small canvas sits behind all the covers.
    without webgl, or with reduced motion, the flat green in site.css stays. */
 const lw=$('#home .wg');
 if(lw&&!calm&&matchMedia('(hover:hover)').matches) (()=>{
@@ -185,9 +185,8 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float f(vec2 p){return n(p)*.65+n(p*2.1+7.)*.35;}
 void main(){
   vec2 p=gl_FragCoord.xy/d-b.xy, q=abs(p-b.zw*.5)-b.zw*.5;
-  float e=length(max(q,0.))+min(max(q.x,q.y),0.), w=n(p*.0125+vec2(t*.45,-t*.6))*9.+2.;
-  float top=k*(b.w+70.)-35.+sin(p.x*.022+t*3.)*9.+sin(p.x*.041-t*2.2)*6.;
-  float m=smoothstep(.8,-.8,e-w)*smoothstep(1.,-1.,p.y-top);
+  float e=max(q.x,q.y);
+  float m=k*step(e,10.);
   vec2 s=p*vec2(.0085,.0125)+vec2(0.,-t*.3);
   vec2 r=vec2(f(s+t*.11),f(s+vec2(5.2,1.3)-t*.13));
   float v=f(s+r*1.5);
@@ -210,12 +209,12 @@ void main(){
     const s=Math.min(.05,(now-last)/1000);last=now;let live=false;
     gl.scissor(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.viewport(0,0,c.width,c.height);
     for(const o of ts){
-      o.k=Math.max(0,Math.min(1,o.k+(o.on?s/.55:-s/.4)));
+      o.k=Math.max(0,Math.min(1,o.k+(o.on?s/.3:-s/.3)));
       if(!o.k) continue;
       live=true;
       const x=o.a.offsetLeft+P,w=o.a.offsetWidth,h=o.a.offsetHeight,y=H-P-o.a.offsetTop-h;
       gl.scissor(Math.floor((x-P)*d),Math.floor((y-P)*d),Math.ceil((w+P*2)*d),Math.ceil((h+P*2)*d));
-      gl.uniform4f(u.b,x,y,w,h);gl.uniform1f(u.t,now/1000%1000);gl.uniform1f(u.k,1-(1-o.k)*(1-o.k));gl.uniform1f(u.d,d);gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.uniform4f(u.b,x,y,w,h);gl.uniform1f(u.t,now/1000%1000);gl.uniform1f(u.k,o.k);gl.uniform1f(u.d,d);gl.drawArrays(gl.TRIANGLES,0,3);
     }
     run=live?requestAnimationFrame(draw):0;
   };
